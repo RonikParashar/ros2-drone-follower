@@ -1,0 +1,78 @@
+# NOTE:
+# This workflow validates package build and deployment inside Docker.
+# Full simulation-based integration testing (PX4 + Gazebo + MAVSDK)
+# requires a simulator-enabled Docker image and can be enabled by
+# uncommenting the integration stage shown below.
+
+name: ROS2 Integration Test
+
+on:
+  push:
+    branches:
+      - main
+      - master
+
+  pull_request:
+    branches:
+      - main
+      - master
+
+jobs:
+  integration-test:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      # ----------------------------------------------------------
+      # Checkout repository
+      # ----------------------------------------------------------
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # ----------------------------------------------------------
+      # Build Docker image
+      # ----------------------------------------------------------
+      - name: Build Docker image
+        run: |
+          docker build -t drone_system .
+
+      # ----------------------------------------------------------
+      # Verify package builds correctly
+      # ----------------------------------------------------------
+      - name: Verify ROS package
+        run: |
+          docker run --rm drone_system bash -c "
+            source /opt/ros/humble/setup.bash &&
+            source /ros_ws/install/setup.bash &&
+            ros2 pkg list | grep drone_system
+          "
+
+      # ----------------------------------------------------------
+      # Future full integration test
+      # ----------------------------------------------------------
+      #
+      # Once the Docker image includes:
+      #   - PX4
+      #   - Gazebo Harmonic
+      #   - MicroXRCEAgent
+      #
+      # this section can be enabled:
+      #
+      # docker run ... ros2 launch drone_system full_stack.launch.py
+      # sleep 60
+      # python3 tests/validate_flight.py
+      #
+      # ----------------------------------------------------------
+
+      # ----------------------------------------------------------
+      # Upload outputs (if generated)
+      # ----------------------------------------------------------
+      - name: Upload logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: drone-system-outputs
+          path: |
+            outputs/
+            logs/

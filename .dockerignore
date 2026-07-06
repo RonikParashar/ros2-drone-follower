@@ -1,0 +1,10 @@
+build/
+install/
+log/
+outputs/
+.git
+.vscode
+__pycache__
+*.pyc
+*.pyo
+*.swp

@@ -1,0 +1,31 @@
+/**:
+  ros__parameters:
+    # -- shared --
+    target_altitude_m: 20.0
+
+    # -- drone_controller failure handling --
+    altitude_floor_m: 5.0          # hard floor: breach triggers immediate RTL
+    waypoint_timeout_s: 1.0        # /drone/waypoint presumed stale beyond this -> hold
+    geofence_radius_m: 30.0        # commanded waypoint beyond this from drone -> hold + reject
+    rtl_grace_s: 3.0               # soft-hold duration before escalating to RTL
+    log_file_path: "~/drone_system/outputs/logs/flight_log.jsonl"
+    arm_retry_count: 3
+    arm_retry_delay_s: 1.0
+    world_stats_topic: "/clock"
+    rtf_threshold: 0.8
+    rtf_warning_interval_s: 5.0
+    rtf_ema_alpha: 0.3
+    telemetry_log_interval_s: 0.2
+
+    # -- follower --
+    offset_distance_m: 8.0
+    altitude_tolerance_m: 1.0
+    follow_rate_hz: 20.0
+    position_filter_alpha: 0.25
+    velocity_filter_alpha: 0.2
+    max_extrapolation_s: 1.0
+    max_waypoint_step_m: 0.5
+    min_speed_for_heading: 0.2
+    position_jump_threshold_m: 5.0
+    car_position_gap_threshold_s: 0.2
+    jump_resync_timeout_s: 1.0
